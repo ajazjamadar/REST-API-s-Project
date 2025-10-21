@@ -1,0 +1,16 @@
+# Core dependencies
+flask>=3.0.0
+flask-smorest>=0.44.0
+flask-sqlalchemy>=3.1.0
+marshmallow>=3.20.0
+python-dotenv>=1.0.0
+flask-jwt-extended>=4.4.4
+passlib>=1.7.4
+flask-migrate>=4.0.4
+ 
+
+# Development dependencies (install with: pip install -r requirements.txt)
+pytest>=7.4.0
+pytest-cov>=4.1.0
+black>=23.0.0
+flake8>=6.1.0

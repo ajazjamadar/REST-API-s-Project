@@ -1,0 +1,12 @@
+# Define the services/containers
+services:
+  # Flask web service
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+    environment:
+      - FLASK_ENV=development
+      - FLASK_APP=app.py
