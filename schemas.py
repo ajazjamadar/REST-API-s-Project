@@ -1,18 +1,33 @@
 from marshmallow import Schema, fields, validate
 
 
-class ItemSchema(Schema):
-    """Schema for item validation and serialization"""
+class PlainItemSchema(Schema):
+    """Schema for item without nested relationships"""
     
     class Meta:
         ordered = True
+        name = "PlainItem"
     
     id = fields.Int(dump_only=True)
     name = fields.Str(required=True, validate=validate.Length(min=1, max=100))
     description = fields.Str(validate=validate.Length(max=500))
     price = fields.Float(required=True, validate=validate.Range(min=0.01))
     store_id = fields.Int(required=True, load_only=True)
-    tags = fields.List(fields.Nested(lambda: TagsSchema(only=("id", "name"))), dump_only=True)
+
+
+class ItemSchema(Schema):
+    """Schema for item validation and serialization with relationships"""
+    
+    class Meta:
+        ordered = True
+        name = "Item"
+    
+    id = fields.Int(dump_only=True)
+    name = fields.Str(required=True, validate=validate.Length(min=1, max=100))
+    description = fields.Str(validate=validate.Length(max=500))
+    price = fields.Float(required=True, validate=validate.Range(min=0.01))
+    store_id = fields.Int(required=True, load_only=True)
+    tags = fields.List(fields.Nested("PlainTagSchema", only=("id", "name")), dump_only=True)
 
 
 class ItemUpdateSchema(Schema):
@@ -20,6 +35,8 @@ class ItemUpdateSchema(Schema):
     
     class Meta:
         ordered = True
+        # Provide a unique name to avoid naming conflicts in OpenAPI
+        name = "ItemUpdate"
     
     name = fields.Str(validate=validate.Length(min=1, max=100))
     description = fields.Str(validate=validate.Length(max=500))
@@ -27,24 +44,42 @@ class ItemUpdateSchema(Schema):
     store_id = fields.Int()
 
 
-class TagsSchema(Schema):
-    """Schema for tags validation and serialization"""
+class PlainTagSchema(Schema):
+    """Schema for tag without nested relationships"""
     
     class Meta:
         ordered = True
+        name = "PlainTag"
     
     id = fields.Int(dump_only=True)
     name = fields.Str(required=True, validate=validate.Length(min=1, max=50))
     store_id = fields.Int(load_only=True)
-    items = fields.List(fields.Nested(lambda: ItemSchema(only=("id", "name", "price"))), dump_only=True)
+
+
+class TagsSchema(Schema):
+    """Schema for tags validation and serialization with relationships"""
+    
+    class Meta:
+        ordered = True
+        name = "Tag"
+    
+    id = fields.Int(dump_only=True)
+    name = fields.Str(required=True, validate=validate.Length(min=1, max=50))
+    store_id = fields.Int(load_only=True)
+    items = fields.List(fields.Nested("PlainItemSchema", only=("id", "name", "price")), dump_only=True)
 
 
 class StoreSchema(Schema):
-    """Schema for store validation and serialization"""
+    """Schema for store validation and serialization with relationships"""
+    
+    class Meta:
+        ordered = True
+        name = "Store"
+    
     id = fields.Int(dump_only=True)
     name = fields.Str(required=True, validate=validate.Length(min=1, max=100))
-    items = fields.List(fields.Nested(lambda: ItemSchema(only=("id", "name", "price"))), dump_only=True)
-    tags = fields.List(fields.Nested(TagsSchema(only=("id", "name"))), dump_only=True)
+    items = fields.List(fields.Nested("PlainItemSchema", only=("id", "name", "price")), dump_only=True)
+    tags = fields.List(fields.Nested("PlainTagSchema", only=("id", "name")), dump_only=True)
 
 
 class PlainStoreSchema(Schema):
@@ -54,9 +89,14 @@ class PlainStoreSchema(Schema):
 
 class TagAndItemsSchema(Schema):
     """Schema for tag with associated items"""
+    
+    class Meta:
+        ordered = True
+        name = "TagWithItems"
+    
     id = fields.Int(dump_only=True)
     name = fields.Str(required=True, validate=validate.Length(min=1, max=50))
-    items = fields.List(fields.Nested(ItemSchema(only=("id", "name", "price"))), dump_only=True)
+    items = fields.List(fields.Nested("PlainItemSchema", only=("id", "name", "price")), dump_only=True)
 
 
 class UserSchema(Schema):

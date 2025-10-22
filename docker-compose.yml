@@ -1,12 +1,41 @@
-# Define the services/containers
+# Docker Compose for LOCAL DEVELOPMENT with PostgreSQL
+# Use: docker-compose up --build
+
 services:
+  # PostgreSQL Database (Local Development)
+  db:
+    image: postgres:15-alpine
+    container_name: py-postgres-local
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: stores_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   # Flask web service
   web:
     build: .
+    container_name: py-web-local
     ports:
       - "5000:5000"
-    volumes:
-      - .:/app
+    env_file:
+      - .env.local
     environment:
       - FLASK_ENV=development
       - FLASK_APP=app.py
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

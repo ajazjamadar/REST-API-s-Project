@@ -1,0 +1,16 @@
+# Docker Compose for PRODUCTION with External PostgreSQL (Render.com)
+# Use: docker-compose -f docker-compose.prod.yml up --build
+
+services:
+  # Flask web service (Production)
+  web:
+    build: .
+    container_name: py-web-prod
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env.production
+    environment:
+      - FLASK_ENV=production
+      - FLASK_APP=app.py
+    restart: unless-stopped

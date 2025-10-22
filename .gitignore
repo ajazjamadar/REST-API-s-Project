@@ -25,7 +25,6 @@ wheels/
 venv/
 ENV/
 env/
-
 # Flask
 instance/
 .webassets-cache
@@ -36,6 +35,7 @@ instance/
 # Environment variables
 .env
 .env.local
+.env.production
 
 # IDEs
 .vscode/
