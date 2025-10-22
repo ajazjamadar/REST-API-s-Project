@@ -2,6 +2,8 @@ import os
 from flask import Flask, jsonify
 from flask_smorest import Api
 from flask_jwt_extended import JWTManager
+from redis import Redis
+from rq import Queue
 from db import db
 import models
 from models import UserModel
@@ -43,6 +45,18 @@ def create_app(config_name=None):
 
     # Migrate database changes
     migrate = Migrate(app, db)
+    
+    # Initialize Redis and RQ for background tasks
+    try:
+        redis_url = os.getenv("REDIS_URL", "redis://localhost:6379")
+        connection = Redis.from_url(redis_url)
+        # Test connection
+        connection.ping()
+        app.queue = Queue("emails", connection=connection)
+        app.logger.info(f"✅ Redis connected successfully at {redis_url}")
+    except Exception as e:
+        app.logger.warning(f"⚠️  Redis connection failed: {e}. Background tasks will run synchronously.")
+        app.queue = None
     
     # Initialize Flask-Smorest API
     api = Api(app)

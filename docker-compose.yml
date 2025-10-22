@@ -21,6 +21,19 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # Redis (For background tasks with RQ)
+  redis:
+    image: redis:7-alpine
+    container_name: py-redis-local
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   # Flask web service
   web:
     build: .
@@ -32,8 +45,11 @@ services:
     environment:
       - FLASK_ENV=development
       - FLASK_APP=app.py
+      - REDIS_URL=redis://redis:6379
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 

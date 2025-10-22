@@ -103,7 +103,7 @@ class UserSchema(Schema):
     """Schema for user registration and full serialization"""
     id = fields.Int(dump_only=True)
     username = fields.Str(required=True, validate=validate.Length(min=3, max=80))
-    email = fields.Email(required=False, allow_none=True)
+    email = fields.Email(required=True)
     password = fields.Str(required=True, load_only=True, validate=validate.Length(min=6, max=128))
     
     # Additional user information
@@ -124,7 +124,7 @@ class UserSchema(Schema):
 class UserRegisterSchema(Schema):
     """Schema for user registration - minimal required fields"""
     username = fields.Str(required=True, validate=validate.Length(min=3, max=80))
-    email = fields.Email(required=False, allow_none=True)
+    email = fields.Email(required=True)
     password = fields.Str(required=True, load_only=True, validate=validate.Length(min=6, max=128))
     first_name = fields.Str(required=False, allow_none=True, validate=validate.Length(max=50))
     last_name = fields.Str(required=False, allow_none=True, validate=validate.Length(max=50))

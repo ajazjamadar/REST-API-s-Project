@@ -3,6 +3,13 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import create_access_token, create_refresh_token, jwt_required, get_jwt_identity, get_jwt, get_current_user
 from passlib.hash import pbkdf2_sha256
 from datetime import datetime
+import os
+import sys
+from pathlib import Path
+
+# Add parent directory to path to import email_service
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from email_service import email_service
 
 from db import db
 from models import UserModel
@@ -26,13 +33,10 @@ class UserRegister(MethodView):
         if UserModel.query.filter(db.func.lower(UserModel.username) == username).first():
             abort(409, message="A user with that username already exists")
         
-        # Check if email already exists (if provided)
-        if user_data.get("email"):
-            email = user_data["email"].strip().lower()
-            if UserModel.query.filter(db.func.lower(UserModel.email) == email).first():
-                abort(409, message="A user with that email already exists")
-        else:
-            email = None
+        # Email is now required - sanitize and check uniqueness
+        email = user_data["email"].strip().lower()
+        if UserModel.query.filter(db.func.lower(UserModel.email) == email).first():
+            abort(409, message="A user with that email already exists")
         
         # Validate password strength (additional check beyond schema)
         password = user_data["password"]
@@ -53,6 +57,13 @@ class UserRegister(MethodView):
         try:
             db.session.add(user)
             db.session.commit()
+            
+            # Send HTML welcome email using email service
+            email_service.send_welcome_email(
+                user_email=email,
+                user_name=user.first_name or username,
+                username=username
+            )
         except Exception as e:
             db.session.rollback()
             abort(500, message=f"An error occurred while creating the user: {str(e)}")
