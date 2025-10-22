@@ -12,7 +12,7 @@ from flask_migrate import Migrate
 
 from resources.item import blp as ItemBlueprint
 from resources.store import blp as StoreBlueprint
-from config import config
+from settings import config
 from resources.tag import blp as TagBlueprint
 from resources.user import blp as UserBlueprint
 
