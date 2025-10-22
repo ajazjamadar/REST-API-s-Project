@@ -19,7 +19,7 @@ class EmailService:
         self.from_email = f"{os.getenv('API_TITLE', 'Stores REST API')} <postmaster@{self.domain}>"
         
         # Setup Jinja2 template environment
-        template_dir = os.path.join(os.path.dirname(__file__), '..', 'templates', 'emails')
+        template_dir = os.path.join(os.path.dirname(__file__), 'templates', 'emails')
         self.env = Environment(
             loader=FileSystemLoader(template_dir),
             autoescape=select_autoescape(['html', 'xml'])
